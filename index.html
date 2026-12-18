@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>Expense Tracker | Personal Finance</title>
+        <link rel="stylesheet" href="style.css">
+    </head>
+    <body>
+        <div class="layout">
+            <aside class="sidebar">
+                <div class="brand">
+                    <span class="brandmark" aria-hidden="true">₹</span>
+                    <div>
+                        <strong>Expense Tracker</strong>
+                        <small>Personal finance</small>
+                    </div>
+                </div>
+                <nav class="nav" aria-label="Main navigation">
+                    <button class="active" data-view="overview"><span class="nav-icon" aria-hidden="true">▦</span> Overview</button>
+                    <button data-view="transactions"><span class="nav-icon" aria-hidden="true">≡</span> Transactions</button>
+                    <button data-view="analytics"><span class="nav-icon" aria-hidden="true">▥</span> Monthly Analytics</button>
+                    <button data-view="categoryBudgets"><span class="nav-icon" aria-hidden="true">◫</span> Category Budgets</button>
+                    <button data-view="goals"><span class="nav-icon" aria-hidden="true">◎</span> Savings Goals</button>
+                    <button data-view="recurring"><span class="nav-icon" aria-hidden="true">↻</span> Recurring Expenses</button>
+                    <button data-view="settings"><span class="nav-icon" aria-hidden="true">⚙</span> Data &amp; settings</button>
+                </nav>
+                <div class="side-bottom">
+                    <strong>Local workspace</strong>
+                    <div>Personal finance dashboard</div>
+                    <div class="demo-note" id="sampleNote">Sample transactions are included for demonstration.</div>
+                </div>
+            </aside>
+            <main class="main">
+                <div class="top">
+                    <div>
+                        <div class="eyebrow" id="todayLabel"></div>
+                        <h1 id="pageTitle">Overview</h1>
+                        <p id="pageSubtitle">Track income, manage expenses and understand your spending.</p>
+                    </div>
+                    <div class="top-actions">
+                        <button class="secondary theme-toggle" id="themeToggle" type="button" aria-pressed="false">
+                            <span id="themeIcon" aria-hidden="true">☾</span>
+                            <span id="themeText">Dark mode</span>
+                        </button>
+                        <button class="primary" id="addBtn">+ Add transaction</button>
+                    </div>
+                </div>
+                <section id="summary">
+                    <div class="kpis">
+                        <div class="metric balance-card">
+                            <div class="metric-head">
+                                <label>Available balance</label>
+                                <span class="metric-icon" aria-hidden="true">₹</span>
+                            </div>
+                            <strong id="balance">₹0</strong>
+                            <small>Income minus expenses</small>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-head">
+                                <label>Total income</label>
+                                <span class="metric-icon income-icon" aria-hidden="true">+</span>
+                            </div>
+                            <strong class="positive" id="income">₹0</strong>
+                            <small>All recorded income</small>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-head">
+                                <label>Total expenses</label>
+                                <span class="metric-icon expense-icon" aria-hidden="true">−</span>
+                            </div>
+                            <strong class="negative" id="expenses">₹0</strong>
+                            <small>All recorded expenses</small>
+                        </div>
+                    </div>
+                    <section class="panel budget-panel" aria-labelledby="budgetTitle">
+                        <div class="panel-top budget-top">
+                            <div>
+                                <h2 id="budgetTitle">Monthly budget</h2>
+                                <p>Set a spending limit and track spending for the selected month.</p>
+                            </div>
+                            <div class="budget-actions">
+                                <input type="month" id="budgetMonth" aria-label="Budget month">
+                                <button class="secondary" id="editBudget" type="button">Set budget</button>
+                            </div>
+                        </div>
+
+                        <div class="budget-summary">
+                            <div>
+                                <span class="stat-label">Month spending</span>
+                                <strong id="budgetSpent">₹0</strong>
+                            </div>
+                            <div>
+                                <span class="stat-label">Monthly limit</span>
+                                <strong id="budgetLimit">—</strong>
+                            </div>
+                            <div>
+                                <span class="stat-label" id="budgetRemainingLabel">Budget remaining</span>
+                                <strong id="budgetRemaining">—</strong>
+                            </div>
+                        </div>
+                        <div class="budget-progress-label">
+                            <span id="budgetStatus" role="status">No budget set</span>
+                            <strong id="budgetPercent">—</strong>
+                        </div>
+                        <div class="budget-track" id="budgetProgress" role="progressbar"
+                            aria-label="Monthly budget used" aria-valuemin="0" aria-valuemax="100">
+                            <div class="budget-fill" id="budgetFill"></div>
+                        </div>
+                    </section>
+                    <div class="grid">
+                        <section class="panel">
+                            <div class="panel-top">
+                                <div>
+                                    <h2>Spending by category</h2>
+                                    <p>Where your money goes</p>
+                                </div>
+                            </div>
+                            <div class="chart">
+                                <div class="donut" id="donut" role="img" aria-label="Expense distribution">
+                                    <div class="donut-center">
+                                        <span id="donutTotal">₹0</span>
+                                        <small>Total spent</small>
+                                    </div>
+                                </div>
+                                <div class="legend" id="legend"></div>
+                            </div>
+                        </section>
+                        <section class="panel">
+                            <div class="panel-top">
+                                <div>
+                                    <h2>Income vs expenses</h2>
+                                    <p>Overall cash flow</p>
+                                </div>
+                            </div>
+                            <div class="bars">
+                                <div class="bar-group">
+                                    <div class="bar-label">
+                                        <span>Income</span>
+                                        <span id="incomeBarValue"></span>
+                                    </div>
+                                    <div class="track">
+                                        <div class="fill income-fill" id="incomeBar"></div>
+                                    </div>
+                                </div>
+                                <div class="bar-group">
+                                    <div class="bar-label">
+                                        <span>Expenses</span>
+                                        <span id="expenseBarValue"></span>
+                                    </div>
+                                    <div class="track">
+                                        <div class="fill expense-fill" id="expenseBar"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="balance-note" id="balanceNote"></div>
+                        </section>
+                    </div>
+                </section>
+                <section class="panel" id="history">
+                    <div class="panel-top">
+                        <div>
+                            <h2>Transaction history</h2>
+                            <p id="resultCount">All transactions</p>
+                        </div>
+                        <button class="secondary" id="exportBtn">Export CSV</button>
+                    </div>
+                    <div class="filters">
+                        <input
+                            id="search"
+                            type="search"
+                            placeholder="Search transactions"
+                            aria-label="Search transactions"
+                        >
+                        <select id="typeFilter" aria-label="Filter type">
+                            <option value="all">All types</option>
+                            <option value="income">Income</option>
+                            <option value="expense">Expense</option>
+                        </select>
+                        <select id="catFilter" aria-label="Filter category">
+                            <option value="all">All categories</option>
+                        </select>
+                        <input id="monthFilter" type="month" aria-label="Filter month">
+                    </div>
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>DESCRIPTION</th>
+                                    <th>DATE</th>
+                                    <th>CATEGORY</th>
+                                    <th>AMOUNT</th>
+                                    <th>ACTIONS</th>
+                                </tr>
+                            </thead>
+                            <tbody id="transactionRows"></tbody>
+                        </table>
+                        <div class="empty hidden" id="empty">No transactions match your filters.</div>
+                    </div>
+                </section>
+                <!-- Monthly income and expense comparison -->
+                <section class="module hidden" id="analytics">
+                    <div class="panel">
+                        <div class="panel-top">
+                            <div>
+                                <h2>Six-month cash flow</h2>
+                                <p>Income and expenses by calendar month.</p>
+                            </div>
+                            <div class="budget-actions">
+                                <label class="caption" for="analyticsMonth">Ending month</label>
+                                <input type="month" id="analyticsMonth">
+                            </div>
+                        </div>
+                        <div class="analytics-summary" id="analyticsSummary"></div>
+                        <div class="chart-keys">
+                            <span><i class="key-dot income-key"></i> Income</span>
+                            <span><i class="key-dot expense-key"></i> Expenses</span>
+                        </div>
+                        <div class="monthly-chart-scroll">
+                            <div class="monthly-chart" id="monthlyChart" aria-label="Monthly income and expense chart"></div>
+                        </div>
+                    </div>
+                    <div class="panel">
+                        <div class="panel-top"><div><h2>Monthly breakdown</h2><p>Net balance = income minus expenses.</p></div></div>
+                        <div class="table-scroll">
+                            <table>
+                                <thead><tr><th>MONTH</th><th>INCOME</th><th>EXPENSES</th><th>NET BALANCE</th></tr></thead>
+                                <tbody id="analyticsRows"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Individual spending limits -->
+                <section class="module hidden" id="categoryBudgets">
+                    <div class="panel module-intro">
+                        <div>
+                            <h2>Category spending limits</h2>
+                            <p>Choose a month and set a separate limit for each expense category.</p>
+                        </div>
+                        <div class="budget-actions">
+                            <input type="month" id="categoryMonth" aria-label="Category budget month">
+                        </div>
+                    </div>
+                    <div class="analytics-summary" id="categorySummary"></div>
+                    <div class="module-grid" id="categoryCards"></div>
+                </section>
+
+                <!-- Manual savings goals -->
+                <section class="module hidden" id="goals">
+                    <div class="panel module-intro">
+                        <div>
+                            <h2>Your savings targets</h2>
+                            <p>Track money saved toward a goal. Contributions are independent of transaction balances.</p>
+                        </div>
+                        <button class="primary" id="newGoal">+ New goal</button>
+                    </div>
+                    <div class="analytics-summary" id="goalSummary"></div>
+                    <div class="module-grid" id="goalCards"></div>
+                    <div class="panel empty hidden" id="goalsEmpty">No goals yet. Create a savings goal to get started.</div>
+                </section>
+
+                <!-- Scheduled expenses, recorded only when payment is confirmed -->
+                <section class="module hidden" id="recurring">
+                    <div class="panel module-intro">
+                        <div>
+                            <h2>Scheduled payments</h2>
+                            <p>Track weekly or monthly expenses. Record a payment when due to add it to transactions and advance the next due date.</p>
+                        </div>
+                        <button class="primary" id="newRecurring">+ Add recurring expense</button>
+                    </div>
+                    <div class="analytics-summary" id="recurringSummary"></div>
+                    <div class="panel">
+                        <div class="panel-top"><div><h2>Upcoming and due payments</h2><p>Schedules do not spend money automatically.</p></div></div>
+                        <div id="recurringList" class="recurring-list"></div>
+                        <div class="empty hidden" id="recurringEmpty">No recurring expenses yet.</div>
+                    </div>
+                </section>
+                <section class="settings hidden" id="settings">
+                    <div class="panel">
+                        <h2>Export your records</h2>
+                        <p>Download all transactions as a CSV file for backup or spreadsheet analysis.</p>
+                        <button class="secondary" id="settingsExport">Download CSV</button>
+                    </div>
+                    <div class="panel">
+                        <h2>Demo data</h2>
+                        <p>Restore example transactions across six months, budgets, goals and recurring payments. This replaces all current records and plans.</p>
+                        <button class="secondary" id="restoreDemo">Restore sample data</button>
+                    </div>
+                    <div class="panel">
+                        <h2>Clear all records</h2>
+                        <p>Remove transactions, budgets, goals and recurring schedules from this browser. Export your transactions first if you need them.</p>
+                        <button class="secondary delete" id="clearData">Clear data</button>
+                    </div>
+                    <div class="panel">
+                        <h2>Storage</h2>
+                        <p>
+                            Transactions and financial plans are stored in this browser's Local Storage. No account, server database, or automatic cross-device sync is provided.
+                        </p>
+                    </div>
+                </section>
+                <div class="footer">Expense Tracker · Local browser storage</div>
+            </main>
+        </div>
+        <dialog id="modal">
+            <div class="dialog-head">
+                <h2 id="modalTitle">Add transaction</h2>
+                <button class="close" id="closeModal" aria-label="Close dialog">×</button>
+            </div>
+            <form class="form" id="txForm">
+                <div class="field">
+                    <label for="desc">Description</label>
+                    <input id="desc" maxlength="100" placeholder="e.g. Groceries" required>
+                </div>
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="txType">Type</label>
+                        <select id="txType">
+                            <option value="expense">Expense</option>
+                            <option value="income">Income</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="amt">Amount (₹)</label>
+                        <input
+                            id="amt"
+                            type="number"
+                            min="0.01"
+                            max="1000000000"
+                            step="0.01"
+                            placeholder="0.00"
+                            required
+                        >
+                    </div>
+                </div>
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="category">Category</label>
+                        <select id="category" required></select>
+                    </div>
+                    <div class="field">
+                        <label for="date">Date</label>
+                        <input id="date" type="date" required>
+                    </div>
+                </div>
+                <div class="error" id="formError" role="alert"></div>
+                <div class="form-actions">
+                    <button type="button" class="secondary" id="cancelModal">Cancel</button>
+                    <button type="submit" class="primary" id="saveBtn">Save transaction</button>
+                </div>
+            </form>
+        </dialog>
+        <dialog id="budgetDialog" aria-labelledby="budgetDialogTitle">
+            <div class="dialog-head">
+                <div>
+                    <h2 id="budgetDialogTitle">Set monthly budget</h2>
+                    <p id="budgetDialogMonth"></p>
+                </div>
+                <button class="close" id="closeBudget" aria-label="Close budget dialog">×</button>
+            </div>
+            <form class="form" id="budgetForm">
+                <div class="field">
+                    <label for="budgetAmount">Spending limit (₹)</label>
+                    <input id="budgetAmount" type="number" min="0.01" max="1000000000"
+                        step="0.01" placeholder="15000" required>
+                </div>
+                <div class="error" id="budgetError" role="alert"></div>
+                <div class="form-actions budget-form-actions">
+                    <button type="button" class="secondary delete hidden" id="removeBudget">Remove budget</button>
+                    <button type="submit" class="primary">Save budget</button>
+                </div>
+            </form>
+        </dialog>
+        <!-- Dialogs for the planning modules -->
+        <dialog id="categoryDialog" aria-labelledby="categoryDialogTitle">
+            <div class="dialog-head">
+                <div><h2 id="categoryDialogTitle">Set category budget</h2><p id="categoryDialogMonth"></p></div>
+                <button class="close" data-close="categoryDialog" aria-label="Close">×</button>
+            </div>
+            <form class="form" id="categoryForm">
+                <div class="field">
+                    <label for="categoryLimit">Spending limit (₹)</label>
+                    <input id="categoryLimit" type="number" min="0.01" max="1000000000" step="0.01" required>
+                </div>
+                <div class="error" id="categoryError" role="alert"></div>
+                <div class="form-actions">
+                    <button type="button" class="secondary delete" id="removeCategoryLimit">Remove limit</button>
+                    <button class="primary" type="submit">Save limit</button>
+                </div>
+            </form>
+        </dialog>
+        <dialog id="goalDialog" aria-labelledby="goalDialogTitle">
+            <div class="dialog-head">
+                <h2 id="goalDialogTitle">New savings goal</h2>
+                <button class="close" data-close="goalDialog" aria-label="Close">×</button>
+            </div>
+            <form class="form" id="goalForm">
+                <div class="field"><label for="goalName">Goal name</label><input id="goalName" maxlength="70" placeholder="e.g. New laptop" required></div>
+                <div class="form-grid">
+                    <div class="field"><label for="goalTarget">Target amount (₹)</label><input id="goalTarget" type="number" min="0.01" max="1000000000" step="0.01" required></div>
+                    <div class="field"><label for="goalSaved">Already saved (₹)</label><input id="goalSaved" type="number" min="0" max="1000000000" step="0.01" required></div>
+                </div>
+                <div class="error" id="goalError" role="alert"></div>
+                <div class="form-actions"><button type="button" class="secondary" data-close="goalDialog">Cancel</button><button type="submit" class="primary">Save goal</button></div>
+            </form>
+        </dialog>
+        <dialog id="contributeDialog" aria-labelledby="contributeTitle">
+            <div class="dialog-head">
+                <div><h2 id="contributeTitle">Add savings</h2><p id="contributeGoalName"></p></div>
+                <button class="close" data-close="contributeDialog" aria-label="Close">×</button>
+            </div>
+            <form class="form" id="contributeForm">
+                <div class="field"><label for="contributeAmount">Amount saved (₹)</label><input id="contributeAmount" type="number" min="0.01" max="1000000000" step="0.01" required></div>
+                <div class="error" id="contributeError" role="alert"></div>
+                <div class="form-actions"><button class="primary" type="submit">Add savings</button></div>
+            </form>
+        </dialog>
+        <dialog id="recurringDialog" aria-labelledby="recurringDialogTitle">
+            <div class="dialog-head">
+                <h2 id="recurringDialogTitle">Add recurring expense</h2>
+                <button class="close" data-close="recurringDialog" aria-label="Close">×</button>
+            </div>
+            <form class="form" id="recurringForm">
+                <div class="field"><label for="recurringName">Expense name</label><input id="recurringName" maxlength="70" placeholder="e.g. Internet bill" required></div>
+                <div class="form-grid">
+                    <div class="field"><label for="recurringAmount">Amount (₹)</label><input id="recurringAmount" type="number" min="0.01" max="1000000000" step="0.01" required></div>
+                    <div class="field"><label for="recurringCategory">Category</label><select id="recurringCategory" required></select></div>
+                </div>
+                <div class="form-grid">
+                    <div class="field"><label for="recurringFrequency">Frequency</label><select id="recurringFrequency"><option value="monthly">Monthly</option><option value="weekly">Weekly</option></select></div>
+                    <div class="field"><label for="recurringDue">Next due date</label><input id="recurringDue" type="date" required></div>
+                </div>
+                <div class="error" id="recurringError" role="alert"></div>
+                <div class="form-actions"><button type="button" class="secondary" data-close="recurringDialog">Cancel</button><button type="submit" class="primary">Save schedule</button></div>
+            </form>
+        </dialog>
+        <div class="toast hidden" id="toast" role="status"></div>
+        <script src="script.js"></script>
+    </body>
+</html>
